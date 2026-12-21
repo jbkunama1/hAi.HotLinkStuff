@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eeece5" />
   <title>hAI.HotLinkStuff</title>
   <meta name="description" content="Hotlinks und Prompts in einer Oberfläche mit zentralem Login." />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="assets/app.css" />
+  <link rel="stylesheet" href="assets/app.css?v=20261221-2" />
 </head>
-<body class="view-collection">
+<body class="view-collection" data-mode="light">
   <div class="ambient-blob blob-1"></div>
   <div class="ambient-blob blob-2"></div>
 
@@ -90,15 +91,15 @@
 
     function setView(view) {
       if (view === 'collection') {
-        frame.src = 'modules/collection.html?v=20261221-1';
+        frame.src = 'modules/collection.html?v=20261221-2';
         frame.title = 'Sammlung';
         document.body.className = 'view-collection';
       } else if (view === 'admin') {
-        frame.src = 'modules/admin.html?v=20261221-1';
+        frame.src = 'modules/admin.html?v=20261221-2';
         frame.title = 'Admin';
         document.body.className = 'view-admin';
       } else if (view === 'markdown-import') {
-        frame.src = 'modules/markdown-import.html?v=20261221-1';
+        frame.src = 'modules/markdown-import.html?v=20261221-2';
         frame.title = 'Markdown-Import';
         document.body.className = 'view-markdown-import';
       }
@@ -188,18 +189,17 @@
         }
         if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
         status.textContent = 'Verbindung OK';
-        status.style.color = '#22c55e';
+        status.style.color = 'var(--ink)';
       } catch (e) {
         status.textContent = `Fehler: ${e.message}`;
-        status.style.color = '#f87171';
+        status.style.color = 'var(--danger)';
       }
     }
 
     testApi();
 
-    /* ── Globale Theme- & Layout-Steuerung ─────────────────────────
-       Einstellungen werden vom Admin-Modul verwaltet und per postMessage
-       an die Shell und ihre iframes verteilt. */
+    /* Globale Modus- & Layout-Steuerung: Einstellungen kommen vom Admin-Modul
+       per postMessage und werden an die Shell und den iframe verteilt. */
 
     function broadcastPreferences(mode, theme, cols) {
       if (frame.contentWindow) {
@@ -213,19 +213,27 @@
       broadcastPreferences(mode, theme, cols);
     }
 
-    // Shell bootet mit gespeicherten Werten aus localStorage
+    // Shell bootet mit gespeicherten Werten aus localStorage (Standard: hell)
     (function initFromStorage() {
-      const mode = localStorage.getItem('hotlinkstuff_mode') || 'dark';
+      const mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
       const theme = localStorage.getItem('hotlinkstuff_theme') || 'cloud';
       const cols = localStorage.getItem('hotlinkstuff_cols') || '3';
       applyPreferences(mode, theme, cols);
     })();
 
+    frame.addEventListener('load', () => {
+      broadcastPreferences(
+        localStorage.getItem('hotlinkstuff_mode') || 'light',
+        localStorage.getItem('hotlinkstuff_theme') || 'cloud',
+        localStorage.getItem('hotlinkstuff_cols') || '3'
+      );
+    });
+
     // Empfange shell-preferences vom Admin-Modul
     window.addEventListener('message', e => {
       if (e.data && e.data.type === 'database-status') {
         shellStatusText.textContent = e.data.message;
-        shellStatusText.style.color = e.data.ok ? '#22c55e' : '#f87171';
+        shellStatusText.style.color = e.data.ok ? 'var(--ink)' : 'var(--danger)';
         return;
       }
       if (e.data && e.data.type === 'shell-preferences') {

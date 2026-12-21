@@ -4,65 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sammlung</title>
-<style>
-:root{--bg:#0b1020;--surface:#141b2e;--surface-2:#1b243b;--text:#f1f5f9;--muted:#b6c2d6;--border:#33405c;--accent:#f97316;--accent-2:#38bdf8;--danger:#f87171;--hot:#fb923c;--prompt:#38bdf8;--shadow:0 6px 20px rgba(0,0,0,.35);--overlay:rgba(2,6,23,.7)}
-body[data-mode=light]{--bg:#f4f6fb;--surface:#ffffff;--surface-2:#eef2f9;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--accent:#c2410c;--accent-2:#0369a1;--danger:#b91c1c;--hot:#c2410c;--prompt:#0369a1;--shadow:0 4px 14px rgba(15,23,42,.1);--overlay:rgba(15,23,42,.4)}
-*{box-sizing:border-box}
-body{margin:0;padding:16px 14px 28px;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.wrap{max-width:1200px;margin:0 auto}
-.bar{display:flex;gap:10px;margin-bottom:12px}
-.search{flex:1;min-width:0;padding:12px 14px;font:inherit;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-input:focus,textarea:focus,select:focus,.btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
-.btn{font:inherit;font-weight:600;font-size:.95rem;padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer}
-.btn:hover{filter:brightness(1.12)}
-.btn.primary{background:var(--accent);border-color:transparent;color:#fff}
-.btn.danger{color:var(--danger)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
-.chip{font:inherit;font-weight:600;font-size:.95rem;padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
-.chip.active{background:var(--text);color:var(--bg);border-color:transparent}
-.status{margin-left:auto;font-size:.85rem;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.grid.cols-1{grid-template-columns:1fr}
-.grid.cols-2{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
-.card{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--hot);border-radius:14px;box-shadow:var(--shadow)}
-.card.prompt{border-left-color:var(--prompt)}
-.card h3{margin:0;font-size:1.15rem;line-height:1.35}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.badge{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted)}
-.badge.hotlink{color:var(--hot);border-color:var(--hot)}
-.badge.prompt{color:var(--prompt);border-color:var(--prompt)}
-.desc{color:var(--muted);white-space:pre-wrap;max-height:180px;overflow:auto;word-break:break-word}
-.promptbox{font:.9rem/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;max-height:200px;overflow:auto;word-break:break-word}
-.thumb{width:100%;max-height:200px;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
-.link{color:var(--accent-2);font-weight:600;word-break:break-all}
-.small{font-size:.8rem;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-.empty{margin-top:14px;padding:28px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:14px}
-.hidden{display:none!important}
-.modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;padding:14px;z-index:100}
-.modal.show{display:flex}
-.modal-card{width:min(720px,100%);max-height:94vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.modal-head h2{margin:0;font-size:1.2rem}
-.form{display:grid;gap:14px}
-label{display:grid;gap:6px;font-weight:600}
-input[type=text],input[type=url],textarea,select{width:100%;padding:11px 12px;font:inherit;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
-textarea{min-height:150px;resize:vertical}
-.preview{max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--border);object-fit:contain}
-.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-@media(max-width:640px){.bar{flex-direction:column}.grid,.grid.cols-2{grid-template-columns:1fr}.status{margin-left:0;width:100%}}
-</style>
+<link rel="stylesheet" href="../assets/modules.css?v=20261221-2">
 </head>
 <body>
 <div class="wrap">
+  <h1 class="page-title">Sammlung</h1>
+  <p class="page-sub">Hotlinks und Prompts an einem Ort.</p>
   <section class="bar">
     <input id="searchInput" class="search" type="text" placeholder="Suchen nach Titel, Text, Prompt oder Link ...">
     <button class="btn primary" id="newBtn" type="button">+ Neuer Eintrag</button>
   </section>
   <section class="filters">
     <button class="chip active" data-filter="all" type="button">Alle</button>
-    <button class="chip" data-filter="hotlink" type="button">🔗 Hotlinks</button>
-    <button class="chip" data-filter="prompt" type="button">🧠 Prompts</button>
+    <button class="chip" data-filter="hotlink" type="button">Hotlinks</button>
+    <button class="chip" data-filter="prompt" type="button">Prompts</button>
     <span class="status" id="statusText">Verbindung wird geprüft ...</span>
   </section>
   <section id="cards" class="grid"></section>
@@ -78,8 +33,8 @@ textarea{min-height:150px;resize:vertical}
     <div class="form">
       <label>Typ *
         <select id="typeInput">
-          <option value="hotlink">🔗 Hotlink</option>
-          <option value="prompt">🧠 Prompt</option>
+          <option value="hotlink">Hotlink</option>
+          <option value="prompt">Prompt</option>
         </select>
       </label>
       <label>Titel *
@@ -104,7 +59,7 @@ textarea{min-height:150px;resize:vertical}
         </label>
         <div id="previewWrap" class="hidden" style="margin-top:8px">
           <img id="preview" class="preview" alt="Bildvorschau">
-          <div><button class="btn danger" id="removeImageBtn" type="button" style="margin-top:8px">✕ Bild entfernen</button></div>
+          <div><button class="btn danger" id="removeImageBtn" type="button" style="margin-top:8px">Bild entfernen</button></div>
         </div>
       </div>
     </div>
@@ -148,7 +103,7 @@ async function api(resource, action, payload) {
 function setStatus(ok, message) {
   const el = $('statusText');
   el.textContent = message;
-  el.style.color = ok ? '#22c55e' : 'var(--danger)';
+  el.style.color = ok ? 'var(--ok)' : 'var(--danger)';
   if (window.parent) window.parent.postMessage({ type: 'database-status', ok, message }, '*');
 }
 
@@ -214,7 +169,7 @@ function render() {
         ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener noreferrer">' + esc(e.link) + '</a>'
         : '<div class="desc">' + esc(e.link) + '</div>';
     }
-    const typeBadge = e.type === 'prompt' ? '🧠 Prompt' : '🔗 Hotlink';
+    const typeBadge = e.type === 'prompt' ? 'Prompt' : 'Hotlink';
     const sub = e.category ? '<span class="badge">' + esc(e.category) + '</span>' : '';
     el.innerHTML =
       '<div class="meta"><span class="badge ' + e.type + '">' + typeBadge + '</span>' + sub + '</div>' +
@@ -354,7 +309,7 @@ $('cards').addEventListener('click', e => {
   if (cp) { const x = findEntry(cp); if (x) copyPrompt(x); }
 });
 
-document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'dark';
+document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
 window.addEventListener('message', e => {
   const d = e.data;
   if (!d) return;

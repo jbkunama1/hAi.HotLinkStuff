@@ -1,249 +1,125 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin</title>
-  <style>
-    :root {
-      /* Shared design system - ideally imported from app.css */
-      --bg: #0b0e17;
-      --panel: rgba(18, 23, 41, 0.85);
-      --text: #eef1fb;
-      --accent: #7c5cff;
-      --border: rgba(255,255,255,0.08);
-      --radius: 22px;
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, sans-serif;
-      padding: 1rem;
-      margin: 0;
-    }
-    .admin-card {
-      background: var(--panel);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    h1 { color: var(--accent); font-size: clamp(1.35rem, 4vw, 1.8rem); margin: 0 0 1rem; }
-    .admin-intro { color: #9aa3c0; margin: -0.5rem 0 1rem; font-size: .9rem; }
-    .admin-section { border-top: 1px solid var(--border); }
-    .admin-section summary {
-      cursor: pointer;
-      list-style: none;
-      padding: 1rem 0;
-      font-weight: 700;
-    }
-    .admin-section summary::-webkit-details-marker { display: none; }
-    .admin-section summary::after { content: '+'; float: right; color: #9aa3c0; }
-    .admin-section[open] summary::after { content: '−'; }
-    .admin-section-content { padding: 0 0 1rem; }
-    .form-group { margin-bottom: 1rem; }
-    label { display: block; margin-bottom: 0.5rem; color: #9aa3c0; }
-    input, select {
-      width: 100%;
-      padding: 0.75rem;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(0,0,0,0.2);
-      color: white;
-    }
-    .select-grid { display: grid; gap: .75rem; }
-    .button-row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-    button {
-      background: linear-gradient(135deg, #7c5cff, #ff5c8a);
-      color: white;
-      padding: 0.65rem 1rem;
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.2s;
-    }
-    button:hover { transform: translateY(-2px); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin</title>
+<link rel="stylesheet" href="../assets/modules.css?v=20261221-2">
 </head>
 <body>
-  <div class="admin-card">
-    <h1>Admin</h1>
-    <p class="admin-intro">Seltene Einstellungen bleiben hier, damit die Arbeitsfläche kompakt bleibt.</p>
-    <details class="admin-section" open>
-      <summary>Darstellung und Layout</summary>
-      <div class="admin-section-content">
-        <div class="select-grid">
-          <div>
-            <label for="adminThemeSelect">Design-Theme (Global)</label>
-            <select id="adminThemeSelect">
-        <option value="cloud">☁️ Cloud (High-End)</option>
-        <option value="ember">🔥 Ember</option>
-        <option value="ocean">🌊 Ocean</option>
-        <option value="violet">🔮 Violet</option>
-        <option value="frost">❄️ Frost</option>
-        <option value="mint">🌿 Mint</option>
-        <option value="sunset">🌅 Sunset</option>
-            </select>
-          </div>
-          <div>
-            <label for="adminLayoutSelect">Spalten-Layout</label>
-            <select id="adminLayoutSelect">
-        <option value="3">▦ 3 Spalten</option>
-        <option value="2">▤ 2 Spalten</option>
-        <option value="1">▬ Untereinander</option>
-            </select>
-          </div>
-          <div>
-            <label for="adminModeSelect">Anzeigemodus</label>
-            <select id="adminModeSelect">
-        <option value="dark">🌙 Dunkel</option>
-        <option value="light">☀️ Hell</option>
-            </select>
-          </div>
-          <div>
-            <label for="adminPromptsaveViewSelect">PromptSave-Ansicht</label>
-            <select id="adminPromptsaveViewSelect">
-            <option value="grid">🪟 Grid</option>
-            <option value="list">📄 Liste</option>
-            </select>
-          </div>
-        </div>
-        <div class="button-row" style="margin-top: 1rem;">
-          <button id="savePreferences">Einstellungen speichern</button>
-          <span id="saveStatus" style="color: #24d1c4; display: none;">Gespeichert!</span>
-        </div>
+<div class="panel">
+  <h1 class="page-title">Admin</h1>
+  <p class="page-sub">Seltene Einstellungen bleiben hier, damit die Arbeitsfläche kompakt bleibt.</p>
+  <details open>
+    <summary>Darstellung und Layout</summary>
+    <div class="section">
+      <label>Spalten-Layout
+        <select id="adminLayoutSelect">
+          <option value="3">3 Spalten</option>
+          <option value="2">2 Spalten</option>
+          <option value="1">Untereinander</option>
+        </select>
+      </label>
+      <label>Anzeigemodus
+        <select id="adminModeSelect">
+          <option value="light">Hell</option>
+          <option value="dark">Dunkel</option>
+        </select>
+      </label>
+      <div class="row">
+        <button class="btn primary" id="savePreferences" type="button">Einstellungen speichern</button>
+        <span id="saveStatus" class="note" style="display:none">Gespeichert</span>
       </div>
-    </details>
-    <details class="admin-section">
-      <summary>Daten-Export</summary>
-      <div class="admin-section-content">
-        <div class="button-row">
-          <button id="exportHotstuffBtn" type="button">HotStuff JSON</button>
-          <button id="exportPromptsaveBtn" type="button">PromptSave JSON</button>
-          <button id="exportPromptsaveCsvBtn" type="button">PromptSave CSV</button>
-        </div>
-        <span id="exportStatus" style="display: none; color: #24d1c4;"></span>
+    </div>
+  </details>
+  <details>
+    <summary>Daten-Export</summary>
+    <div class="section">
+      <div class="row">
+        <button class="btn" id="exportHotstuffBtn" type="button">Hotlinks JSON</button>
+        <button class="btn" id="exportPromptsaveBtn" type="button">Prompts JSON</button>
+        <button class="btn" id="exportPromptsaveCsvBtn" type="button">Prompts CSV</button>
       </div>
-    </details>
-    <details class="admin-section">
-      <summary>System und Benutzer</summary>
-      <div class="admin-section-content">
-        <p>Benutzerverwaltung ist vorbereitet, aber noch nicht aktiviert.</p>
-        <div class="button-row">
-          <button type="button">Cache leeren</button>
-          <button type="button">Logs exportieren</button>
-        </div>
-      </div>
-    </details>
-  </div>
-  <script>
-    const adminThemeSelect = document.getElementById('adminThemeSelect');
-    const adminLayoutSelect = document.getElementById('adminLayoutSelect');
-    const adminModeSelect = document.getElementById('adminModeSelect');
-    const adminPromptsaveViewSelect = document.getElementById('adminPromptsaveViewSelect');
-    const savePreferences = document.getElementById('savePreferences');
-    const saveStatus = document.getElementById('saveStatus');
+      <span id="exportStatus" class="note" style="display:none"></span>
+    </div>
+  </details>
+  <details>
+    <summary>System und Benutzer</summary>
+    <div class="section">
+      <p style="margin:0;color:var(--muted)">Benutzerverwaltung ist vorbereitet, aber noch nicht aktiviert.</p>
+    </div>
+  </details>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
+$('adminLayoutSelect').value = localStorage.getItem('hotlinkstuff_cols') || '3';
+$('adminModeSelect').value = localStorage.getItem('hotlinkstuff_mode') || 'light';
 
-    adminThemeSelect.value = localStorage.getItem('hotlinkstuff_theme') || 'cloud';
-    adminLayoutSelect.value = localStorage.getItem('hotlinkstuff_cols') || '3';
-    adminModeSelect.value = localStorage.getItem('hotlinkstuff_mode') || 'dark';
-    adminPromptsaveViewSelect.value = localStorage.getItem('promptsave_view_mode') || 'grid';
+$('savePreferences').addEventListener('click', () => {
+  const cols = $('adminLayoutSelect').value;
+  const mode = $('adminModeSelect').value;
+  localStorage.setItem('hotlinkstuff_cols', cols);
+  localStorage.setItem('hotlinkstuff_mode', mode);
+  document.body.dataset.mode = mode;
+  $('saveStatus').style.display = 'inline';
+  setTimeout(() => { $('saveStatus').style.display = 'none'; }, 2000);
+  window.parent.postMessage({ type: 'shell-preferences', theme: 'cloud', cols, mode }, '*');
+});
 
-    savePreferences.addEventListener('click', () => {
-      localStorage.setItem('hotlinkstuff_theme', adminThemeSelect.value);
-      localStorage.setItem('hotlinkstuff_cols', adminLayoutSelect.value);
-      localStorage.setItem('hotlinkstuff_mode', adminModeSelect.value);
-      localStorage.setItem('promptsave_view_mode', adminPromptsaveViewSelect.value);
-      
-      saveStatus.style.display = 'inline';
-      setTimeout(() => { saveStatus.style.display = 'none'; }, 2000);
-      
-      window.parent.postMessage({ 
-        type: 'shell-preferences', 
-        theme: adminThemeSelect.value, 
-        cols: adminLayoutSelect.value, 
-        mode: adminModeSelect.value 
-      }, '*');
-    });
+const apiPassword = decodeURIComponent((document.cookie.split('; ').find(v => v.startsWith('hotlinkstuff_pw=')) || '').slice('hotlinkstuff_pw='.length));
 
-        const apiPassword = document.cookie.split('; ')
-          .find(value => value.startsWith('hotlinkstuff_pw='))
-          ?.slice('hotlinkstuff_pw='.length) || '';
-        const exportHotstuffBtn = document.getElementById('exportHotstuffBtn');
-        const exportPromptsaveBtn = document.getElementById('exportPromptsaveBtn');
-        const exportPromptsaveCsvBtn = document.getElementById('exportPromptsaveCsvBtn');
-        const exportStatus = document.getElementById('exportStatus');
+async function fetchExportData(resource) {
+  const response = await fetch('../api.php', {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ resource, action: 'getAll', password: apiPassword })
+  });
+  const result = await response.json();
+  if (!response.ok || result.success !== true) throw new Error(result.message || 'HTTP ' + response.status);
+  return result;
+}
 
-        async function fetchExportData(resource) {
-          const response = await fetch('../api.php', {
-            method: 'POST',
-            credentials: 'same-origin',
-            cache: 'no-store',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              resource,
-              action: 'getAll',
-              password: decodeURIComponent(apiPassword)
-            })
-          });
-          const result = await response.json();
-          if (!response.ok || result.success !== true) {
-            throw new Error(result.message || `HTTP ${response.status}`);
-          }
-          return result;
-        }
+function download(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
 
-        function downloadJson(filename, data) {
-          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = filename;
-          link.click();
-          URL.revokeObjectURL(url);
-        }
+function csvEscape(v) {
+  const Q = String.fromCharCode(34);
+  return Q + String(v == null ? '' : v).split(Q).join(Q + Q) + Q;
+}
 
-        function csvEscape(value) {
-          return `"${String(value ?? '').replace(/"/g, '""')}"`;
-        }
+async function triggerExport(resource, label, format) {
+  const st = $('exportStatus');
+  try {
+    const result = await fetchExportData(resource);
+    if (format === 'csv') {
+      const lines = ['title,content,category'].concat((result.prompts || []).map(r => [r.title, r.content, r.category].map(csvEscape).join(',')));
+      download('prompts-export.csv', new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+    } else {
+      const data = resource === 'items' ? (result.items || []) : (result.prompts || []);
+      download((resource === 'items' ? 'hotlinks' : 'prompts') + '-export.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    }
+    st.textContent = label + ' Export erstellt.';
+  } catch (err) {
+    st.textContent = label + '-Export fehlgeschlagen: ' + err.message;
+  }
+  st.style.display = 'inline';
+  setTimeout(() => { st.style.display = 'none'; }, 4000);
+}
 
-        async function triggerExport(resource, label, format = 'json') {
-          try {
-            const result = await fetchExportData(resource);
-            if (format === 'csv') {
-              const csv = ['title,content,category']
-                .concat((result.prompts || []).map(row =>
-                  [row.title, row.content, row.category].map(csvEscape).join(',')
-                ))
-                .join('\n');
-              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-              const url = URL.createObjectURL(blob);
-              const link = document.createElement('a');
-              link.href = url;
-              link.download = 'prompts-export.csv';
-              link.click();
-              URL.revokeObjectURL(url);
-            } else {
-              const key = resource === 'items' ? 'items' : 'prompts';
-              downloadJson(
-                `${resource === 'items' ? 'hotstuff' : 'prompts'}-export.json`,
-                result[key] || []
-              );
-            }
-            exportStatus.textContent = `${label} Export erstellt.`;
-          } catch (error) {
-            exportStatus.textContent = `${label}-Export fehlgeschlagen: ${error.message}`;
-          }
-          exportStatus.style.display = 'inline';
-          setTimeout(() => { exportStatus.style.display = 'none'; }, 4000);
-        }
+$('exportHotstuffBtn').addEventListener('click', () => triggerExport('items', 'Hotlinks', 'json'));
+$('exportPromptsaveBtn').addEventListener('click', () => triggerExport('prompts', 'Prompts', 'json'));
+$('exportPromptsaveCsvBtn').addEventListener('click', () => triggerExport('prompts', 'Prompts CSV', 'csv'));
 
-        exportHotstuffBtn.addEventListener('click', () => triggerExport('items', 'HotStuff'));
-        exportPromptsaveBtn.addEventListener('click', () => triggerExport('prompts', 'PromptSave'));
-        exportPromptsaveCsvBtn.addEventListener('click', () => triggerExport('prompts', 'PromptSave CSV', 'csv'));
-  </script>
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'shell-preferences' && e.data.mode) document.body.dataset.mode = e.data.mode;
+});
+</script>
 </body>
 </html>
