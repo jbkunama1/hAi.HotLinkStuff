@@ -2,33 +2,55 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sammlung</title>
-<link rel="stylesheet" href="../assets/modules.css?v=20261221-2">
+<link rel="stylesheet" href="../assets/modules.css?v=20261221-3">
 </head>
 <body>
 <div class="wrap">
-  <h1 class="page-title">Sammlung</h1>
-  <p class="page-sub">Hotlinks und Prompts an einem Ort.</p>
-  <section class="bar">
-    <input id="searchInput" class="search" type="text" placeholder="Suchen nach Titel, Text, Prompt oder Link ...">
-    <button class="btn primary" id="newBtn" type="button">+ Neuer Eintrag</button>
-  </section>
-  <section class="filters">
-    <button class="chip active" data-filter="all" type="button">Alle</button>
-    <button class="chip" data-filter="hotlink" type="button">Hotlinks</button>
-    <button class="chip" data-filter="prompt" type="button">Prompts</button>
+  <div class="head">
+    <div>
+      <h1 class="page-title">Sammlung</h1>
+      <p class="page-sub">Hotlinks und Prompts an einem Ort.</p>
+    </div>
     <span class="status" id="statusText">Verbindung wird geprüft ...</span>
+  </div>
+
+  <section class="toolbar">
+    <div class="bar">
+      <input id="searchInput" class="search" type="search" placeholder="Suchen nach Titel, Text, Prompt oder Link ..." autocomplete="off">
+      <button class="btn primary new" id="newBtn" type="button">+ Neuer Eintrag</button>
+    </div>
+    <div class="tools">
+      <div class="filters">
+        <button class="chip active" data-filter="all" type="button">Alle <span class="count" id="cAll">0</span></button>
+        <button class="chip" data-filter="hotlink" type="button">Hotlinks <span class="count" id="cHotlink">0</span></button>
+        <button class="chip" data-filter="prompt" type="button">Prompts <span class="count" id="cPrompt">0</span></button>
+      </div>
+      <select id="sortInput" class="sort" aria-label="Sortierung">
+        <option value="created_desc">Eintragsdatum · neueste</option>
+        <option value="created_asc">Eintragsdatum · älteste</option>
+        <option value="updated_desc">Zuletzt geändert</option>
+        <option value="title_asc">Titel A–Z</option>
+      </select>
+      <div class="seg" role="group" aria-label="Ansicht">
+        <button type="button" data-view="grid" class="active">Karten</button>
+        <button type="button" data-view="list">Liste</button>
+      </div>
+    </div>
   </section>
+
   <section id="cards" class="grid"></section>
   <section id="emptyState" class="empty hidden">Keine Einträge gefunden.</section>
 </div>
+
+<button class="fab" id="fabBtn" type="button" aria-label="Neuer Eintrag">+</button>
 
 <div id="modal" class="modal">
   <div class="modal-card">
     <div class="modal-head">
       <h2 id="modalTitle">Neuer Eintrag</h2>
-      <button class="btn" id="closeModalBtn" type="button">Schließen</button>
+      <button class="btn sm" id="closeModalBtn" type="button">Schließen</button>
     </div>
     <div class="form">
       <label>Typ *
@@ -59,7 +81,7 @@
         </label>
         <div id="previewWrap" class="hidden" style="margin-top:8px">
           <img id="preview" class="preview" alt="Bildvorschau">
-          <div><button class="btn danger" id="removeImageBtn" type="button" style="margin-top:8px">Bild entfernen</button></div>
+          <div><button class="btn danger sm" id="removeImageBtn" type="button" style="margin-top:8px">Bild entfernen</button></div>
         </div>
       </div>
     </div>
@@ -78,8 +100,11 @@ function getCookie(name) {
 }
 const apiPassword = getCookie('hotlinkstuff_pw');
 const $ = id => document.getElementById(id);
+const isMobile = () => window.matchMedia('(max-width:700px)').matches;
 let entries = [];
 let typeFilter = 'all';
+let viewMode = localStorage.getItem('hotlinkstuff_view') || (isMobile() ? 'list' : 'grid');
+let sortMode = localStorage.getItem('hotlinkstuff_sort') || 'created_desc';
 let editing = null;
 let currentImage = '';
 
@@ -112,75 +137,125 @@ function esc(value) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/[\x22]/g, '&quot;').replace(/'/g, '&#039;');
 }
-function ts(v) { const t = Date.parse(v); return Number.isNaN(t) ? 0 : t; }
+function ts(v) {
+  const t = Date.parse(String(v || '').replace(' ', 'T'));
+  return Number.isNaN(t) ? 0 : t;
+}
 function fmtDate(v) {
-  const t = Date.parse(v);
-  if (Number.isNaN(t)) return v || '-';
+  const t = ts(v);
+  if (!t) return v || '-';
   const d = new Date(t);
   return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
 }
-function byDate(a, b) {
-  const ta = ts(a.updated_at) || ts(a.created_at);
-  const tb = ts(b.updated_at) || ts(b.created_at);
-  if (ta !== tb) return tb - ta;
-  return Number(b.id) - Number(a.id);
+function dayStart(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function groupLabel(t) {
+  if (!t) return 'Ohne Datum';
+  const day = 86400000;
+  const diff = Math.round((dayStart(Date.now()) - dayStart(t)) / day);
+  if (diff <= 0) return 'Heute';
+  if (diff === 1) return 'Gestern';
+  if (diff < 7) return 'Diese Woche';
+  return new Date(t).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
 }
 function isHttp(u) { u = String(u || '').toLowerCase(); return u.startsWith('http://') || u.startsWith('https://'); }
+function linkLabel(u) {
+  try {
+    const x = new URL(u);
+    const path = x.pathname === '/' ? '' : x.pathname;
+    return x.hostname.replace(/^www\./, '') + path;
+  } catch (e) { return u; }
+}
+
+function sortList(list) {
+  const arr = list.slice();
+  const created = e => ts(e.created_at) || Number(e.id) || 0;
+  const changed = e => ts(e.updated_at) || ts(e.created_at) || 0;
+  if (sortMode === 'created_asc') arr.sort((a, b) => created(a) - created(b));
+  else if (sortMode === 'updated_desc') arr.sort((a, b) => changed(b) - changed(a));
+  else if (sortMode === 'title_asc') arr.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'de'));
+  else arr.sort((a, b) => created(b) - created(a) || Number(b.id) - Number(a.id));
+  return arr;
+}
 
 async function loadAll() {
   const res = await Promise.allSettled([api('items', 'getAll'), api('prompts', 'getAll')]);
   const list = [];
   if (res[0].status === 'fulfilled') (res[0].value.items || []).forEach(i => list.push({ ...i, type: 'hotlink' }));
   if (res[1].status === 'fulfilled') (res[1].value.prompts || []).forEach(p => list.push({ ...p, type: 'prompt' }));
-  entries = list.sort(byDate);
+  entries = list;
   render();
   const bad = res.find(r => r.status === 'rejected');
   if (bad) setStatus(false, bad.reason && bad.reason.message ? bad.reason.message : 'Fehler beim Laden');
   else setStatus(true, 'Verbindung OK · ' + entries.length + ' Einträge');
 }
 
-function filtered() {
-  const q = $('searchInput').value.trim().toLowerCase();
-  return entries.filter(e => {
-    if (typeFilter !== 'all' && e.type !== typeFilter) return false;
-    if (!q) return true;
-    return [e.title, e.content, e.link, e.category].join(' ').toLowerCase().includes(q);
-  });
+function matchesQuery(e, q) {
+  if (!q) return true;
+  return [e.title, e.content, e.link, e.category].join(' ').toLowerCase().includes(q);
 }
 
 function render() {
-  const list = filtered();
+  const q = $('searchInput').value.trim().toLowerCase();
+  const searched = entries.filter(e => matchesQuery(e, q));
+  $('cAll').textContent = searched.length;
+  $('cHotlink').textContent = searched.filter(e => e.type === 'hotlink').length;
+  $('cPrompt').textContent = searched.filter(e => e.type === 'prompt').length;
+  const list = sortList(searched.filter(e => typeFilter === 'all' || e.type === typeFilter));
+
   const cards = $('cards');
   const cols = localStorage.getItem('hotlinkstuff_cols') || '3';
-  cards.className = 'grid' + (cols === '1' ? ' cols-1' : cols === '2' ? ' cols-2' : '');
+  cards.className = 'grid' + (viewMode === 'list' ? ' list' : (cols === '1' ? ' cols-1' : cols === '2' ? ' cols-2' : ''));
   cards.innerHTML = '';
-  $('emptyState').classList.toggle('hidden', list.length !== 0);
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewMode));
+
+  const empty = $('emptyState');
+  empty.classList.toggle('hidden', list.length !== 0);
+  empty.textContent = entries.length ? 'Keine Treffer. Suche oder Filter anpassen.' : 'Noch keine Einträge. Lege den ersten mit „+“ an.';
+
+  const groupable = sortMode !== 'title_asc';
+  let lastLabel = null;
   list.forEach(e => {
-    const key = e.type + ':' + e.id;
-    const el = document.createElement('article');
-    el.className = 'card ' + e.type;
-    let body = '';
-    if (e.type === 'prompt') {
-      body = '<div class="promptbox">' + esc(e.content) + '</div>';
-    } else {
-      if (e.image) body += '<img class="thumb" src="' + esc(e.image) + '" alt="' + esc(e.title) + '">';
-      if (e.content) body += '<div class="desc">' + esc(e.content) + '</div>';
-      if (e.link) body += isHttp(e.link)
-        ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener noreferrer">' + esc(e.link) + '</a>'
-        : '<div class="desc">' + esc(e.link) + '</div>';
+    if (groupable) {
+      const t = sortMode === 'updated_desc' ? (ts(e.updated_at) || ts(e.created_at)) : ts(e.created_at);
+      const label = groupLabel(t);
+      if (label !== lastLabel) {
+        const h = document.createElement('div');
+        h.className = 'group';
+        h.textContent = label;
+        cards.appendChild(h);
+        lastLabel = label;
+      }
     }
-    const typeBadge = e.type === 'prompt' ? 'Prompt' : 'Hotlink';
-    const sub = e.category ? '<span class="badge">' + esc(e.category) + '</span>' : '';
-    el.innerHTML =
-      '<div class="meta"><span class="badge ' + e.type + '">' + typeBadge + '</span>' + sub + '</div>' +
-      '<h3>' + esc(e.title) + '</h3>' + body +
-      '<div class="small">Aktualisiert: ' + esc(fmtDate(e.updated_at || e.created_at)) + '</div>' +
-      '<div class="actions">' +
-      (e.type === 'prompt' ? '<button class="btn" type="button" data-copy="' + key + '">Kopieren</button>' : '') +
-      '<button class="btn" type="button" data-edit="' + key + '">Bearbeiten</button>' +
-      '<button class="btn danger" type="button" data-delete="' + key + '">Löschen</button></div>';
-    cards.appendChild(el);
+    cards.appendChild(buildCard(e));
   });
+}
+
+function buildCard(e) {
+  const key = e.type + ':' + e.id;
+  const el = document.createElement('article');
+  el.className = 'card ' + e.type;
+  let body = '';
+  let primary = '';
+  if (e.type === 'prompt') {
+    body = '<div class="promptbox clamp" title="Klicken zum Ein-/Ausklappen">' + esc(e.content) + '</div>';
+    primary = '<button class="btn primary sm" type="button" data-copy="' + key + '">Kopieren</button>';
+  } else {
+    if (e.image) body += '<img class="thumb" src="' + esc(e.image) + '" alt="' + esc(e.title) + '">';
+    if (e.content) body += '<div class="clamp" title="Klicken zum Ein-/Ausklappen">' + esc(e.content) + '</div>';
+    if (e.link) body += isHttp(e.link)
+      ? '<a class="link" href="' + esc(e.link) + '" target="_blank" rel="noopener noreferrer">' + esc(linkLabel(e.link)) + '</a>'
+      : '<div class="clamp">' + esc(e.link) + '</div>';
+    if (isHttp(e.link)) primary = '<a class="btn primary sm" href="' + esc(e.link) + '" target="_blank" rel="noopener noreferrer">Öffnen</a>';
+  }
+  const typeBadge = e.type === 'prompt' ? 'Prompt' : 'Hotlink';
+  const sub = e.type === 'prompt' && e.category ? '<span class="badge">' + esc(e.category) + '</span>' : '';
+  el.innerHTML =
+    '<div class="meta"><span class="badge ' + e.type + '">' + typeBadge + '</span>' + sub + '<span class="small">' + esc(fmtDate(e.created_at)) + '</span></div>' +
+    '<h3>' + esc(e.title) + '</h3>' + body +
+    '<div class="actions">' + primary + '<span class="grow"></span>' +
+    '<button class="btn ghost sm" type="button" data-edit="' + key + '">Bearbeiten</button>' +
+    '<button class="btn ghost danger sm" type="button" data-delete="' + key + '">Löschen</button></div>';
+  return el;
 }
 
 function findEntry(key) {
@@ -286,8 +361,20 @@ function exportJson() {
 }
 
 document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  viewMode = b.dataset.view;
+  localStorage.setItem('hotlinkstuff_view', viewMode);
+  render();
+}));
+$('sortInput').value = sortMode;
+$('sortInput').addEventListener('change', () => {
+  sortMode = $('sortInput').value;
+  localStorage.setItem('hotlinkstuff_sort', sortMode);
+  render();
+});
 $('searchInput').addEventListener('input', render);
 $('newBtn').addEventListener('click', () => openModal(null));
+$('fabBtn').addEventListener('click', () => openModal(null));
 $('closeModalBtn').addEventListener('click', closeModal);
 $('cancelBtn').addEventListener('click', closeModal);
 $('saveBtn').addEventListener('click', save);
@@ -304,9 +391,11 @@ $('removeImageBtn').addEventListener('click', () => {
 $('cards').addEventListener('click', e => {
   const t = e.target;
   const edit = t.getAttribute('data-edit'), del = t.getAttribute('data-delete'), cp = t.getAttribute('data-copy');
-  if (edit) { const x = findEntry(edit); if (x) openModal(x); }
-  if (del) { const x = findEntry(del); if (x) removeEntry(x); }
-  if (cp) { const x = findEntry(cp); if (x) copyPrompt(x); }
+  if (edit) { const x = findEntry(edit); if (x) openModal(x); return; }
+  if (del) { const x = findEntry(del); if (x) removeEntry(x); return; }
+  if (cp) { const x = findEntry(cp); if (x) copyPrompt(x); return; }
+  const clamp = t.closest('.clamp');
+  if (clamp) { const card = clamp.closest('.card'); if (card) card.classList.toggle('open'); }
 });
 
 document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
