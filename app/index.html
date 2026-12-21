@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hAI.HotStuff</title>
-  <meta name="description" content="HotStuff und PromptSave in einer Oberfläche mit zentralem Login." />
+  <title>hAI.HotLinkStuff</title>
+  <meta name="description" content="Hotlinks und Prompts in einer Oberfläche mit zentralem Login." />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="assets/app.css" />
 </head>
-<body class="view-hotstuff">
+<body class="view-collection">
   <div class="ambient-blob blob-1"></div>
   <div class="ambient-blob blob-2"></div>
 
@@ -30,13 +30,9 @@
         </div>
       </div>
       <nav class="shell-tabs" aria-label="Hauptnavigation">
-        <button class="shell-tab-pill active" data-view="hotstuff">
-          <span class="icon">🔥</span>
-          <span>HotStuff</span>
-        </button>
-        <button class="shell-tab-pill" data-view="promptsave">
-          <span class="icon">🧠</span>
-          <span>PromptSave</span>
+        <button class="shell-tab-pill active" data-view="collection">
+          <span class="icon">🔥🧠</span>
+          <span>Sammlung</span>
         </button>
         <button class="shell-tab-pill" data-view="admin">
           <span class="icon">⚙️</span>
@@ -54,8 +50,8 @@
         <div class="shell-frame-wrap">
           <iframe
             id="contentFrame"
-            src="modules/hotstuff.html"
-            title="HotStuff"
+            src="modules/collection.html"
+            title="Sammlung"
             loading="lazy"
           ></iframe>
         </div>
@@ -66,11 +62,8 @@
   <div class="shell-menu-overlay" id="menuOverlay">
     <div class="shell-menu-card">
       <div class="shell-menu-heading">Bereiche</div>
-      <button class="shell-menu-link active" data-view="hotstuff">
-        <span class="icon">🔥</span><span>HotStuff</span>
-      </button>
-      <button class="shell-menu-link" data-view="promptsave">
-        <span class="icon">🧠</span><span>PromptSave</span>
+      <button class="shell-menu-link active" data-view="collection">
+        <span class="icon">🔥🧠</span><span>Sammlung</span>
       </button>
       <button class="shell-menu-link" data-view="admin">
         <span class="icon">⚙️</span><span>Admin</span>
@@ -96,20 +89,16 @@
     const menuLinks = Array.from(document.querySelectorAll('.shell-menu-link'));
 
     function setView(view) {
-      if (view === 'hotstuff') {
-        frame.src = 'modules/hotstuff.html?v=20261006-3';
-        frame.title = 'HotStuff';
-        document.body.className = 'view-hotstuff';
-      } else if (view === 'promptsave') {
-        frame.src = 'modules/promptsave.html?v=20261006-3';
-        frame.title = 'PromptSave';
-        document.body.className = 'view-promptsave';
+      if (view === 'collection') {
+        frame.src = 'modules/collection.html?v=20261221-1';
+        frame.title = 'Sammlung';
+        document.body.className = 'view-collection';
       } else if (view === 'admin') {
-        frame.src = 'modules/admin.html?v=20261006-3';
+        frame.src = 'modules/admin.html?v=20261221-1';
         frame.title = 'Admin';
         document.body.className = 'view-admin';
       } else if (view === 'markdown-import') {
-        frame.src = 'modules/markdown-import.html?v=20261006-3';
+        frame.src = 'modules/markdown-import.html?v=20261221-1';
         frame.title = 'Markdown-Import';
         document.body.className = 'view-markdown-import';
       }
@@ -132,7 +121,7 @@
 
     menuLinks.forEach(link => {
       link.addEventListener('click', () => {
-        setView(link.dataset.view);
+        if (link.dataset.view) setView(link.dataset.view);
       });
     });
 
@@ -160,20 +149,18 @@
       });
     }
 
-    // Optional: view-Parameter aus URL (z. B. ?view=promptsave)
+    // view-Parameter aus URL (alte Werte hotstuff/promptsave landen in der Sammlung)
     (function initFromQuery() {
       const params = new URLSearchParams(window.location.search);
       const view = params.get('view');
-      if (view === 'promptsave') {
-        setView('promptsave');
-      } else if (view === 'markdown-import') {
-        setView('markdown-import');
+      if (view === 'markdown-import' || view === 'admin') {
+        setView(view);
       } else {
-        setView('hotstuff');
+        setView('collection');
       }
     })();
 
-    // Optional: einfacher API-Test (nur Konsole)
+    // Optional: einfacher API-Test (nur Statusanzeige)
     async function testApi() {
       const status = document.getElementById('statusText');
       try {
