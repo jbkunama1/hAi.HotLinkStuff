@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Markdown-Import</title>
-<link rel="stylesheet" href="../assets/modules.css?v=20261221-3">
+<script src="../assets/theme.js?v=20261222-1"></script>
+<link rel="stylesheet" href="../assets/modules.css?v=20261222-1">
 </head>
 <body>
 <main class="panel">
@@ -46,7 +47,6 @@ const API_URL = new URL('../api.php', window.location.href).toString();
 const passwordCookie = document.cookie.split('; ').find(value => value.startsWith('hotlinkstuff_pw='));
 const password = passwordCookie ? decodeURIComponent(passwordCookie.slice('hotlinkstuff_pw='.length)) : '';
 const $ = id => document.getElementById(id);
-document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
 
 $('targetInput').addEventListener('change', () => {
   $('categoryWrap').classList.toggle('hidden', $('targetInput').value === 'items');
@@ -101,10 +101,6 @@ $('importBtn').addEventListener('click', async () => {
     status.style.color = 'var(--danger)';
     status.textContent = 'Import fehlgeschlagen: ' + error.message;
   }
-});
-
-window.addEventListener('message', e => {
-  if (e.data && e.data.type === 'shell-preferences' && e.data.mode) document.body.dataset.mode = e.data.mode;
 });
 </script>
 </body>

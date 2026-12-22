@@ -1,22 +1,20 @@
-:root{--bg:#eeece5;--surface:#f8f7f2;--surface-2:#ece9e1;--text:#0b0b0b;--muted:#55554e;--border:rgba(11,11,11,.12);--ink:#0b0b0b;--on-ink:#f8f7f2;--danger:#b42318;--focus:#0b0b0b;--overlay:rgba(20,18,12,.40);--glass:rgba(255,255,255,.52);--glass-strong:rgba(255,255,255,.74);--glass-border:rgba(255,255,255,.75);--glass-shadow:0 8px 32px rgba(60,45,20,.10);--blur:blur(18px) saturate(160%);--r-card:24px;--r-field:14px;--font:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--blobs:radial-gradient(700px 500px at 8% -5%,rgba(255,176,110,.55),transparent 62%),radial-gradient(700px 520px at 100% 5%,rgba(140,185,255,.50),transparent 62%),radial-gradient(800px 600px at 55% 115%,rgba(196,160,255,.40),transparent 62%)}
-body[data-mode=dark]{--bg:#0e0e10;--surface:#1b1b18;--surface-2:#252521;--text:#f2f0e8;--muted:#b4b1a6;--border:rgba(255,255,255,.12);--ink:#f2f0e8;--on-ink:#121210;--danger:#f2877c;--focus:#f2f0e8;--overlay:rgba(0,0,0,.6);--glass:rgba(38,38,36,.50);--glass-strong:rgba(34,34,32,.78);--glass-border:rgba(255,255,255,.12);--glass-shadow:0 8px 32px rgba(0,0,0,.45);--blobs:radial-gradient(700px 500px at 8% -5%,rgba(255,140,60,.28),transparent 62%),radial-gradient(700px 520px at 100% 5%,rgba(80,130,255,.26),transparent 62%),radial-gradient(800px 600px at 55% 115%,rgba(150,100,255,.22),transparent 62%)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:#f8f7f2;--glass-strong:#f8f7f2}body[data-mode=dark]{--glass:#1b1b18;--glass-strong:#1b1b18}}
+@import url('themes.css?v=20261222-1');
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%}
-body{font-family:var(--font);background:var(--blobs),var(--bg);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased}
+body{font-family:var(--font);background-color:var(--bg);background-image:var(--blobs);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 .ambient-blob{display:none}
 
 .shell-layout{max-width:1800px;margin:0 auto;padding:10px;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px}
-.shell-header{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);border-radius:24px;padding:10px 16px;display:grid;gap:10px}
+.shell-header{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);border-radius:var(--r-card);padding:10px 16px;display:grid;gap:10px}
 .shell-header-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .shell-brand{display:flex;gap:10px;align-items:center;flex-shrink:0}
-.shell-brand-mark{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:var(--ink);font-size:15px}
+.shell-brand-mark{width:36px;height:36px;border-radius:var(--r-field);display:grid;place-items:center;background:var(--ink);font-size:15px}
 .shell-brand-title{margin:0;font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
-.shell-status{margin-left:auto;padding:4px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.8rem;white-space:nowrap;max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+.shell-status{margin-left:auto;padding:4px 10px;border:1px solid var(--border);border-radius:var(--r-pill);color:var(--muted);font-size:.8rem;white-space:nowrap;max-width:36vw;overflow:hidden;text-overflow:ellipsis}
 .shell-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .shell-hamburger,.shell-menu-overlay{display:none!important}
 .shell-tabs{display:flex;gap:8px;min-width:0}
-.shell-tab-pill{padding:8px 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
+.shell-tab-pill{padding:8px 16px;border-radius:var(--r-pill);border:1px solid var(--ink);background:transparent;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s}
 .shell-tab-pill:hover:not(.active){background:rgba(127,127,127,.14)}
 .shell-tab-pill.active{background:var(--ink);color:var(--on-ink)}
 .shell-tab-pill:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -38,14 +36,13 @@ body{font-family:var(--font);background:var(--blobs),var(--bg);background-attach
 /* Mobile: Navigation als schwebende Leiste unten. Der Header darf hier kein backdrop-filter haben, sonst haengt die fixe Leiste am Header. */
 @media (max-width:899px){
   .shell-layout{padding:8px 8px calc(86px + env(safe-area-inset-bottom));gap:8px}
-  .shell-header{-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px 12px;border-radius:20px}
-  .shell-brand-mark{width:32px;height:32px;border-radius:12px;font-size:14px}
+  .shell-header{-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px 12px}
+  .shell-brand-mark{width:32px;height:32px;font-size:14px}
   .shell-brand-title{font-size:1rem}
-  .shell-tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;gap:4px;padding:6px;border-radius:999px;background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(0,0,0,.18)}
-  .shell-tabs .shell-tab-pill{flex:1;flex-direction:column;gap:0;padding:7px 4px;border:0;font-size:.72rem;justify-content:center}
+  .shell-tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;gap:4px;padding:6px;border-radius:var(--r-xl);background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+  .shell-tabs .shell-tab-pill{flex:1;flex-direction:column;gap:0;padding:7px 4px;border:0;font-size:.72rem;justify-content:center;min-height:48px}
   .shell-tabs .shell-tab-pill .icon{font-size:1.15rem;line-height:1.25}
   .shell-header .shell-logout{padding:7px 12px;font-size:.85rem;border:1px solid var(--ink)}
-  .shell-card{border-radius:20px}
 }
 @media (max-width:600px){
   .shell-status{display:none}

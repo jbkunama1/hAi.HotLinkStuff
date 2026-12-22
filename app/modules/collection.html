@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sammlung</title>
-<link rel="stylesheet" href="../assets/modules.css?v=20261221-4">
+<script src="../assets/theme.js?v=20261222-1"></script>
+<link rel="stylesheet" href="../assets/modules.css?v=20261222-1">
 </head>
 <body>
 <div class="wrap">
@@ -98,9 +99,10 @@ function getCookie(name) {
 const apiPassword = getCookie('hotlinkstuff_pw');
 const $ = id => document.getElementById(id);
 const isMobile = () => window.matchMedia('(max-width:700px)').matches;
+const viewKey = () => isMobile() ? 'hotlinkstuff_view_mobile' : 'hotlinkstuff_view';
 let entries = [];
 let typeFilter = 'all';
-let viewMode = localStorage.getItem('hotlinkstuff_view') || (isMobile() ? 'list' : 'grid');
+let viewMode = localStorage.getItem(viewKey()) || (isMobile() ? 'list' : 'grid');
 let sortMode = localStorage.getItem('hotlinkstuff_sort') || 'created_desc';
 let editing = null;
 let currentImage = '';
@@ -348,7 +350,7 @@ function exportJson() {
 document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
   viewMode = b.dataset.view;
-  localStorage.setItem('hotlinkstuff_view', viewMode);
+  localStorage.setItem(viewKey(), viewMode);
   render();
 }));
 $('sortInput').value = sortMode;
@@ -383,13 +385,12 @@ $('cards').addEventListener('click', e => {
   if (clamp) { const card = clamp.closest('.card'); if (card) card.classList.toggle('open'); }
 });
 
-document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
 window.addEventListener('message', e => {
   const d = e.data;
   if (!d) return;
   if (d.type === 'shell-preferences') {
-    if (d.mode) document.body.dataset.mode = d.mode;
-    if (d.cols) { localStorage.setItem('hotlinkstuff_cols', d.cols); render(); }
+    viewMode = localStorage.getItem(viewKey()) || (isMobile() ? 'list' : 'grid');
+    render();
   } else if (d.type === 'export-json') {
     exportJson();
   }

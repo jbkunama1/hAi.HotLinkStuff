@@ -2,36 +2,76 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Admin</title>
-<link rel="stylesheet" href="../assets/modules.css?v=20261221-2">
+<script src="../assets/theme.js?v=20261222-1"></script>
+<link rel="stylesheet" href="../assets/modules.css?v=20261222-1">
 </head>
 <body>
 <div class="panel">
   <h1 class="page-title">Admin</h1>
-  <p class="page-sub">Seltene Einstellungen bleiben hier, damit die Arbeitsfläche kompakt bleibt.</p>
+  <p class="page-sub">Design und Einstellungen. Änderungen wirken sofort und gelten für dieses Gerät.</p>
+
   <details open>
-    <summary>Darstellung und Layout</summary>
+    <summary>Design</summary>
     <div class="section">
-      <label>Spalten-Layout
-        <select id="adminLayoutSelect">
-          <option value="3">3 Spalten</option>
-          <option value="2">2 Spalten</option>
-          <option value="1">Untereinander</option>
+      <div>
+        <div class="label-title">Theme</div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+      <label>Schriftart
+        <select id="fontSelect">
+          <option value="auto">Passend zum Theme</option>
+          <option value="system">System (Sans)</option>
+          <option value="serif">Serif</option>
+          <option value="mono">Monospace</option>
+          <option value="rounded">Rund</option>
+          <option value="humanist">Humanistisch</option>
         </select>
       </label>
+      <div class="font-preview">Beispiel: Schnelle braune Füchse springen über 12 faule Hunde. 0123456789</div>
+      <div>
+        <div class="label-title">Textgröße</div>
+        <div class="seg" id="sizeSeg" role="group" aria-label="Textgröße">
+          <button type="button" data-size="s">Klein</button>
+          <button type="button" data-size="m">Normal</button>
+          <button type="button" data-size="l">Groß</button>
+          <button type="button" data-size="xl">Sehr groß</button>
+        </div>
+      </div>
       <label>Anzeigemodus
         <select id="adminModeSelect">
           <option value="light">Hell</option>
           <option value="dark">Dunkel</option>
         </select>
       </label>
+      <label>Spalten-Layout (Desktop)
+        <select id="adminLayoutSelect">
+          <option value="3">3 Spalten</option>
+          <option value="2">2 Spalten</option>
+          <option value="1">Untereinander</option>
+        </select>
+      </label>
       <div class="row">
-        <button class="btn primary" id="savePreferences" type="button">Einstellungen speichern</button>
+        <button class="btn" id="resetDesign" type="button">Design auf Standard zurücksetzen</button>
         <span id="saveStatus" class="note" style="display:none">Gespeichert</span>
       </div>
     </div>
   </details>
+
+  <details>
+    <summary>Mobile Ansicht</summary>
+    <div class="section">
+      <p style="margin:0;color:var(--muted)">Die mobile Ansicht wird automatisch ausgeliefert, sobald die Bildschirmbreite klein ist (Handy). Sie nutzt Theme, Schrift und Textgröße von diesem Gerät. Am Handy einmal separat einstellen.</p>
+      <label>Standardansicht am Handy
+        <select id="mobileViewSelect">
+          <option value="list">Liste</option>
+          <option value="grid">Karten</option>
+        </select>
+      </label>
+    </div>
+  </details>
+
   <details>
     <summary>Daten-Export</summary>
     <div class="section">
@@ -43,6 +83,7 @@
       <span id="exportStatus" class="note" style="display:none"></span>
     </div>
   </details>
+
   <details>
     <summary>System und Benutzer</summary>
     <div class="section">
@@ -52,20 +93,75 @@
 </div>
 <script>
 const $ = id => document.getElementById(id);
-document.body.dataset.mode = localStorage.getItem('hotlinkstuff_mode') || 'light';
-$('adminLayoutSelect').value = localStorage.getItem('hotlinkstuff_cols') || '3';
-$('adminModeSelect').value = localStorage.getItem('hotlinkstuff_mode') || 'light';
+const KEYS = { skin: 'hotlinkstuff_skin', font: 'hotlinkstuff_font', size: 'hotlinkstuff_size', mode: 'hotlinkstuff_mode', cols: 'hotlinkstuff_cols', mview: 'hotlinkstuff_view_mobile' };
+const get = (key, def) => localStorage.getItem(key) || def;
+const THEMES = [
+  { id: 'standard', name: 'Standard', desc: 'Warmes Glas, Systemschrift', sw: 'linear-gradient(135deg,#ffb06e,#8cb9ff 55%,#c4a0ff)' },
+  { id: 'papier', name: 'Papier', desc: 'Flach und ruhig, Serifenschrift', sw: 'linear-gradient(135deg,#fffdf8 50%,#2b2418 50%)' },
+  { id: 'ozean', name: 'Ozean', desc: 'Kühles Glas, runde Formen', sw: 'linear-gradient(135deg,#2dd4bf,#3882f6 60%,#0ea5e9)' },
+  { id: 'terminal', name: 'Terminal', desc: 'Monospace, eckig, grün', sw: 'linear-gradient(135deg,#050805 50%,#4ade80 50%)' },
+  { id: 'kontrast', name: 'Kontrast', desc: 'Schwarz-Weiß, klare Ränder', sw: 'linear-gradient(135deg,#ffffff 50%,#000000 50%)' }
+];
 
-$('savePreferences').addEventListener('click', () => {
-  const cols = $('adminLayoutSelect').value;
-  const mode = $('adminModeSelect').value;
-  localStorage.setItem('hotlinkstuff_cols', cols);
-  localStorage.setItem('hotlinkstuff_mode', mode);
-  document.body.dataset.mode = mode;
-  $('saveStatus').style.display = 'inline';
-  setTimeout(() => { $('saveStatus').style.display = 'none'; }, 2000);
-  window.parent.postMessage({ type: 'shell-preferences', theme: 'cloud', cols, mode }, '*');
+function flash() {
+  const s = $('saveStatus');
+  s.style.display = 'inline';
+  clearTimeout(flash.t);
+  flash.t = setTimeout(() => { s.style.display = 'none'; }, 1800);
+}
+function notify() {
+  window.parent.postMessage({ type: 'shell-preferences', theme: 'cloud', cols: get(KEYS.cols, '3'), mode: get(KEYS.mode, 'light') }, '*');
+}
+function setPref(key, value) {
+  localStorage.setItem(key, value);
+  if (window.hotlinkApplyPrefs) window.hotlinkApplyPrefs();
+  syncUi();
+  notify();
+  flash();
+}
+function syncUi() {
+  const skin = get(KEYS.skin, 'standard');
+  document.querySelectorAll('.theme-tile').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.skin === skin)));
+  $('fontSelect').value = get(KEYS.font, 'auto');
+  const size = get(KEYS.size, 'm');
+  document.querySelectorAll('#sizeSeg button').forEach(b => b.classList.toggle('active', b.dataset.size === size));
+  $('adminModeSelect').value = get(KEYS.mode, 'light');
+  $('adminLayoutSelect').value = get(KEYS.cols, '3');
+  $('mobileViewSelect').value = get(KEYS.mview, 'list');
+}
+
+THEMES.forEach(t => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'theme-tile';
+  b.dataset.skin = t.id;
+  const sw = document.createElement('div');
+  sw.className = 'swatch';
+  sw.style.background = t.sw;
+  const name = document.createElement('strong');
+  name.textContent = t.name;
+  const desc = document.createElement('small');
+  desc.textContent = t.desc;
+  b.append(sw, name, desc);
+  b.addEventListener('click', () => setPref(KEYS.skin, t.id));
+  $('themeGrid').appendChild(b);
 });
+
+$('fontSelect').addEventListener('change', () => setPref(KEYS.font, $('fontSelect').value));
+document.querySelectorAll('#sizeSeg button').forEach(b => b.addEventListener('click', () => setPref(KEYS.size, b.dataset.size)));
+$('adminModeSelect').addEventListener('change', () => setPref(KEYS.mode, $('adminModeSelect').value));
+$('adminLayoutSelect').addEventListener('change', () => setPref(KEYS.cols, $('adminLayoutSelect').value));
+$('mobileViewSelect').addEventListener('change', () => setPref(KEYS.mview, $('mobileViewSelect').value));
+$('resetDesign').addEventListener('click', () => {
+  localStorage.setItem(KEYS.skin, 'standard');
+  localStorage.setItem(KEYS.font, 'auto');
+  localStorage.setItem(KEYS.size, 'm');
+  if (window.hotlinkApplyPrefs) window.hotlinkApplyPrefs();
+  syncUi();
+  notify();
+  flash();
+});
+syncUi();
 
 const apiPassword = decodeURIComponent((document.cookie.split('; ').find(v => v.startsWith('hotlinkstuff_pw=')) || '').slice('hotlinkstuff_pw='.length));
 
@@ -116,10 +212,6 @@ async function triggerExport(resource, label, format) {
 $('exportHotstuffBtn').addEventListener('click', () => triggerExport('items', 'Hotlinks', 'json'));
 $('exportPromptsaveBtn').addEventListener('click', () => triggerExport('prompts', 'Prompts', 'json'));
 $('exportPromptsaveCsvBtn').addEventListener('click', () => triggerExport('prompts', 'Prompts CSV', 'csv'));
-
-window.addEventListener('message', e => {
-  if (e.data && e.data.type === 'shell-preferences' && e.data.mode) document.body.dataset.mode = e.data.mode;
-});
 </script>
 </body>
 </html>

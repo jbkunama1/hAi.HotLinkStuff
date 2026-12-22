@@ -2,12 +2,13 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#eeece5" />
   <title>hAI.HotLinkStuff</title>
   <meta name="description" content="Hotlinks und Prompts in einer Oberfläche mit zentralem Login." />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="assets/app.css?v=20261221-2" />
+  <script src="assets/theme.js?v=20261222-1"></script>
+  <link rel="stylesheet" href="assets/app.css?v=20261222-1" />
 </head>
 <body class="view-collection" data-mode="light">
   <div class="ambient-blob blob-1"></div>
@@ -91,15 +92,15 @@
 
     function setView(view) {
       if (view === 'collection') {
-        frame.src = 'modules/collection.html?v=20261221-2';
+        frame.src = 'modules/collection.html?v=20261222-1';
         frame.title = 'Sammlung';
         document.body.className = 'view-collection';
       } else if (view === 'admin') {
-        frame.src = 'modules/admin.html?v=20261221-2';
+        frame.src = 'modules/admin.html?v=20261222-1';
         frame.title = 'Admin';
         document.body.className = 'view-admin';
       } else if (view === 'markdown-import') {
-        frame.src = 'modules/markdown-import.html?v=20261221-2';
+        frame.src = 'modules/markdown-import.html?v=20261222-1';
         frame.title = 'Markdown-Import';
         document.body.className = 'view-markdown-import';
       }
@@ -199,7 +200,8 @@
     testApi();
 
     /* Globale Modus- & Layout-Steuerung: Einstellungen kommen vom Admin-Modul
-       per postMessage und werden an die Shell und den iframe verteilt. */
+       per postMessage und werden an die Shell und den iframe verteilt.
+       Theme, Schrift und Textgroesse liest assets/theme.js direkt aus dem localStorage. */
 
     function broadcastPreferences(mode, theme, cols) {
       if (frame.contentWindow) {
