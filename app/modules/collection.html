@@ -4,15 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sammlung</title>
-<link rel="stylesheet" href="../assets/modules.css?v=20261221-3">
+<link rel="stylesheet" href="../assets/modules.css?v=20261221-4">
 </head>
 <body>
 <div class="wrap">
   <div class="head">
-    <div>
-      <h1 class="page-title">Sammlung</h1>
-      <p class="page-sub">Hotlinks und Prompts an einem Ort.</p>
-    </div>
+    <h1 class="page-title">Sammlung</h1>
     <span class="status" id="statusText">Verbindung wird geprüft ...</span>
   </div>
 
@@ -148,14 +145,14 @@ function fmtDate(v) {
   return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
 }
 function dayStart(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
-function groupLabel(t) {
-  if (!t) return 'Ohne Datum';
-  const day = 86400000;
-  const diff = Math.round((dayStart(Date.now()) - dayStart(t)) / day);
+function relDate(v) {
+  const t = ts(v);
+  if (!t) return v || '-';
+  const diff = Math.round((dayStart(Date.now()) - dayStart(t)) / 86400000);
   if (diff <= 0) return 'Heute';
   if (diff === 1) return 'Gestern';
-  if (diff < 7) return 'Diese Woche';
-  return new Date(t).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+  if (diff < 7) return 'vor ' + diff + ' Tagen';
+  return fmtDate(v);
 }
 function isHttp(u) { u = String(u || '').toLowerCase(); return u.startsWith('http://') || u.startsWith('https://'); }
 function linkLabel(u) {
@@ -204,7 +201,7 @@ function render() {
 
   const cards = $('cards');
   const cols = localStorage.getItem('hotlinkstuff_cols') || '3';
-  cards.className = 'grid' + (viewMode === 'list' ? ' list' : (cols === '1' ? ' cols-1' : cols === '2' ? ' cols-2' : ''));
+  cards.className = 'grid' + (viewMode === 'list' ? ' list' : '') + (cols === '1' ? ' cols-1' : cols === '2' ? ' cols-2' : '');
   cards.innerHTML = '';
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === viewMode));
 
@@ -212,22 +209,9 @@ function render() {
   empty.classList.toggle('hidden', list.length !== 0);
   empty.textContent = entries.length ? 'Keine Treffer. Suche oder Filter anpassen.' : 'Noch keine Einträge. Lege den ersten mit „+“ an.';
 
-  const groupable = sortMode !== 'title_asc';
-  let lastLabel = null;
-  list.forEach(e => {
-    if (groupable) {
-      const t = sortMode === 'updated_desc' ? (ts(e.updated_at) || ts(e.created_at)) : ts(e.created_at);
-      const label = groupLabel(t);
-      if (label !== lastLabel) {
-        const h = document.createElement('div');
-        h.className = 'group';
-        h.textContent = label;
-        cards.appendChild(h);
-        lastLabel = label;
-      }
-    }
-    cards.appendChild(buildCard(e));
-  });
+  const frag = document.createDocumentFragment();
+  list.forEach(e => frag.appendChild(buildCard(e)));
+  cards.appendChild(frag);
 }
 
 function buildCard(e) {
@@ -249,8 +233,9 @@ function buildCard(e) {
   }
   const typeBadge = e.type === 'prompt' ? 'Prompt' : 'Hotlink';
   const sub = e.type === 'prompt' && e.category ? '<span class="badge">' + esc(e.category) + '</span>' : '';
+  const dateText = sortMode === 'updated_desc' ? 'geändert ' + relDate(e.updated_at || e.created_at) : relDate(e.created_at);
   el.innerHTML =
-    '<div class="meta"><span class="badge ' + e.type + '">' + typeBadge + '</span>' + sub + '<span class="small">' + esc(fmtDate(e.created_at)) + '</span></div>' +
+    '<div class="meta"><span class="badge ' + e.type + '">' + typeBadge + '</span>' + sub + '<span class="small" title="' + esc(e.created_at) + '">' + esc(dateText) + '</span></div>' +
     '<h3>' + esc(e.title) + '</h3>' + body +
     '<div class="actions">' + primary + '<span class="grow"></span>' +
     '<button class="btn ghost sm" type="button" data-edit="' + key + '">Bearbeiten</button>' +

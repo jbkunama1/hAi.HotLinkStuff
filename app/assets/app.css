@@ -6,12 +6,12 @@ html,body{margin:0;padding:0;height:100%}
 body{font-family:var(--font);background:var(--blobs),var(--bg);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased}
 .ambient-blob{display:none}
 
-.shell-layout{max-width:1400px;margin:0 auto;padding:12px;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px}
-.shell-header{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);border-radius:24px;padding:12px 16px;display:grid;gap:10px}
+.shell-layout{max-width:1800px;margin:0 auto;padding:10px;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px}
+.shell-header{background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);border-radius:24px;padding:10px 16px;display:grid;gap:10px}
 .shell-header-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .shell-brand{display:flex;gap:10px;align-items:center;flex-shrink:0}
-.shell-brand-mark{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:var(--ink);font-size:16px}
-.shell-brand-title{margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.02em}
+.shell-brand-mark{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:var(--ink);font-size:15px}
+.shell-brand-title{margin:0;font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
 .shell-status{margin-left:auto;padding:4px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.8rem;white-space:nowrap;max-width:36vw;overflow:hidden;text-overflow:ellipsis}
 .shell-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .shell-hamburger,.shell-menu-overlay{display:none!important}
@@ -26,8 +26,8 @@ body{font-family:var(--font);background:var(--blobs),var(--bg);background-attach
 .shell-frame-wrap iframe{width:100%;height:100%;border:none;display:block}
 
 @media (min-width:900px){
-  .shell-layout{padding:16px 20px 20px}
-  .shell-header{grid-template-columns:auto 1fr auto auto;align-items:center;column-gap:16px;padding:12px 20px}
+  .shell-layout{padding:12px 16px 16px}
+  .shell-header{grid-template-columns:auto 1fr auto auto;align-items:center;column-gap:16px;padding:10px 20px}
   .shell-header-top{display:contents}
   .shell-brand{grid-column:1;grid-row:1}
   .shell-tabs{grid-column:2;grid-row:1;justify-content:flex-end}
